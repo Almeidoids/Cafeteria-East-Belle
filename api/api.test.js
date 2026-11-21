@@ -408,8 +408,7 @@ describe("Testes de comercial.js", function () {
     });
 
     test("Editar diversos produtos. /comercial/fornecedor/produto/editAll", async function () {
-        delete productsData[0].images;
-        delete productsData[1].images;
+        productsData.forEach((value) => delete value.images);
         jest.spyOn(Products, "bulkWrite").mockResolvedValue({});
         const res = await request(app).post("/comercial/fornecedor/produto/editAll").send(productsData).expect(200);
 
@@ -499,28 +498,31 @@ describe("Testes de products.js", function () {
     });
 
     test("Realizar compra dos produtos. /products/buy", async function () {
-        const res = await request(app).post("/products/buy")
-            .send({ cart }).expect(200);
+        await postUserReq({
+            url: "/products/buy", 
+            status: 200, 
+            expectedResponse: "Sucesso na compra"
+        }, {cart}, "text");
 
         expect(Products.prototype.save).toHaveBeenCalled();
-        expect(res.text).toBe("Sucesso na compra");
     })
 
     test("Lançar erro caso produto não seja encontrado,", async function() {
         mockQueryResult(Products, "findById", null);
-        const res = await request(app).post("/products/buy")
-            .send({ cart }).expect(404);
-        
-        expect(res.body).toEqual({err: "Produtos não encontrados"});
+        await postUserReq({
+            url: "/products/buy", 
+            status: 404, 
+            expectedResponse: {err: "Produtos não encontrados"}
+        }, {cart});
     })
 
     test("Capturar erro caso haja tentativa de comprar mais quantidade do que há no estoque do produto", async function() {
         cart[0].amount = 60;
-
-        const res = await request(app).post("/products/buy")
-            .send({ cart }).expect(400);
-        
-        expect(res.body).toEqual({err: "Erro na compra"});
+        await postUserReq({
+            url: "/products/buy", 
+            status: 400, 
+            expectedResponse: {err: "Erro na compra"}
+        }, {cart});        
     })
 
     afterEach(() => {
