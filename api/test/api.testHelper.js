@@ -5,7 +5,7 @@ import app from "../../server-test";
 
 export function mockBasicModelOperations(model, modelDataTest) {
     jest.spyOn(model, "findOne").mockReturnValue({
-        exec: jest.fn().mockResolvedValue(model(modelDataTest))
+        exec: jest.fn().mockResolvedValue(new model(modelDataTest))
     });
     jest.spyOn(model.prototype, "save").mockResolvedValue({});
 }

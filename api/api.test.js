@@ -120,7 +120,7 @@ describe("Testes de account.js", function () {
         setTkn.mockImplementation((req, res) => {
             res.json({ [`${req.type}`]: req.body.name })
         })
-        getUser.mockResolvedValue(modelDataTest);
+        getUser.mockImplementation((identifier, type, search) => type == "supplier" ? Supplier(modelDataTest) : Client(modelDataTest));
     })
 
     test("requisição para validar login. /account/", async function () {
@@ -230,6 +230,7 @@ describe("Testes de account.js", function () {
     })
 
     test.each(userType)("Editar senha de %s. /:type/:username/edit/senha", async function (type, model) {
+        mockBasicModelOperations(Supplier, modelDataTest);
         await postUserReq({
             url: `/account/${type}/teste/edit/senha`,
             status: 200,
@@ -239,13 +240,15 @@ describe("Testes de account.js", function () {
     })
 
     test.each(userType)("Lançar erro caso %s não seja encontrado", async function (type, model) {
-        mockQueryResult(model, "findOne", null);
+        getUser.mockImplementation(() => {
+            throw new HTTPErrors("Usuario não encontrado", 404)
+        })
         await postUserReq({
             url: `/account/${type}/teste/edit/senha`,
             status: 404,
             expectedResponse: { err: "Usuario não encontrado" }
         }, editPassword);
-        expect(model.findOne).toHaveBeenCalledWith({ name: "teste" });
+        expect(getUser).toHaveBeenCalledWith("teste", type, {search: "name"});
     });
 
     test.each(userType)("Lançar erro caso senha do %s esteja incorreta", async function (type, model, userData) {

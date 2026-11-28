@@ -2,6 +2,16 @@ import mongoose from "mongoose";
 
 const { Schema } = mongoose;
 
+const UserSchema = new Schema({
+    name: { type: String, unique: true, required: true, },
+    email: { type: String, required: true, },
+    cnpj_cpf: { type: String, unique: true, required: true, },
+    address: { type: String, required: true, },
+    password: { type: String, required: true, },
+    active: { type: Boolean, required: true, default: false },
+    isSupplier: {type: Boolean, required: true}
+});
+
 const SupplierSchema = new Schema({
     name: { type: String, unique: true, required: true, },
     email: { type: String, required: true, },
@@ -35,5 +45,6 @@ const ClientSchema = new Schema({
 const Supplier = mongoose.model("Fornecedores", SupplierSchema);
 const Products = mongoose.model("Produtos", ProductsSchema);
 const Client = mongoose.model("Clientes", ClientSchema);
+const User = mongoose.model("Usuario", UserSchema);
 
-export { Supplier, Products, Client };
+export { Supplier, Products, Client, User };

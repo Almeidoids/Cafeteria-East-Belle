@@ -6,7 +6,7 @@ const nodemailer = require("nodemailer");
 // UTIL
 const connect = require("./util/connect");
 const { getTkn, setTkn } = require("./util/authentication");
-const { Supplier, Client } = require("./models/models");
+const { Supplier, Client, User } = require("./models/models");
 const { createUser, ChangeErrToHttpErrorIfIsUserDuplicated, getUser, adjustUserDataBeforeSave, updateOneUser } = require("./util/loginOrSign");
 const HTTPErrors = require("./util/HTTPErrors");
 
@@ -124,18 +124,9 @@ app.route("/:type/:username/edit").get(connect, async (req, res, next) => {
 app.post("/:type/:username/edit/senha", connect, async (req, res, next) => {
     const { oldPassword, newPassword } = req.body;
     const { username, type } = req.params;
-    let user = null;
-
+    
     try {
-        if (type === "supplier") {
-            console.log("Antes de rodar findOne")
-            user = await Supplier.findOne({ name: username }).exec();
-        }
-        if (type === "client") {
-            user = await Client.findOne({ name: username }).exec();
-        }
-
-        if (!user) throw new HTTPErrors("Usuario não encontrado", 404);
+        const user = await getUser(username, type, {search: "name"});
 
         const verifyPassword = await bcrypt.compare(oldPassword, user.password);
 

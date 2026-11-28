@@ -27,7 +27,6 @@ function createUser(type, data) {
 function ChangeErrToHttpErrorIfIsUserDuplicated(err) {
     if (err.code === 11000) {
         return new HTTPErrors("Este usuário já existe", 400);
-        // return { code: 400, message: "Este usuário já existe" }
     }
 
     return err;
@@ -35,13 +34,15 @@ function ChangeErrToHttpErrorIfIsUserDuplicated(err) {
 
 async function getUser(identifier, type, { search } = user[type]) {
     const { model } = user[type];
-    const returnUser = await model.findOne({ [`${search}`]: identifier }).exec();
+    console.log(model);
+    const returnUser = await user[type].findOne({ [`${search}`]: identifier }).exec();
     throwErrorIfNotFinded(returnUser);
 
     return returnUser;
 }
 
 function throwErrorIfNotFinded(target) {
+    console.log(target);
     if (!target) {
         throw new HTTPErrors("Usuario não encontrado", 404);
     }
