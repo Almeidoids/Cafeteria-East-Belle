@@ -32,7 +32,7 @@ import { updateOneUser, getUser } from "./util/loginOrSign";
 import HTTPErrors from "./util/HTTPErrors";
 
 // Modelos
-import { Client, Supplier, Products } from "./models/models";
+import { Products, User } from "./models/models";
 
 // Testes
 import { mockQueryResult, mockBasicModelOperations, postUserReq } from "./test/api.testHelper";
@@ -94,33 +94,27 @@ beforeEach(() => {
     jest.spyOn(Products, "find").mockReturnValue(findMockedFunctions);
     connect.mockImplementation((req, res, next) => next());
 
-    mockBasicModelOperations(Supplier, modelDataTest);
+    mockBasicModelOperations(User, modelDataTest);
     mockBasicModelOperations(Products, modelDataTest);
     mockQueryResult(Products, "findById", Products(productsData[0]));
 })
 
 describe("Testes de account.js", function () {
-    const tkn = { name: "teste", type: "client" };
+    const tkn = { name: "teste", isSupplier: false };
     const editPassword = {
         oldPassword: "Teste",
         newPassword: "123456"
     }
-    const userType = [
-        ["supplier", Supplier, { ...data, type: "supplier" }],
-        ["client", Client, { ...data, type: "client" }]
-    ];
+    const userData = { ...data, isSupplier: true };
 
     beforeEach(() => {
         getTkn.mockReturnValue(tkn);
-
-        mockBasicModelOperations(Client, modelDataTest);
-
         jest.spyOn(bcrypt, "compare").mockResolvedValue(true);
 
         setTkn.mockImplementation((req, res) => {
-            res.json({ [`${req.type}`]: req.body.name })
+            res.send("Sucesso")
         })
-        getUser.mockImplementation((identifier, type, search) => type == "supplier" ? Supplier(modelDataTest) : Client(modelDataTest));
+        getUser.mockImplementation((search) => User(modelDataTest));
     })
 
     test("requisição para validar login. /account/", async function () {
@@ -140,28 +134,28 @@ describe("Testes de account.js", function () {
     test("Requisição para retornar id de fornecedor. /supplier/:supplier", async function () {
         const res = await request(app).get("/account/supplier/123").expect(200);
 
-        expect(Supplier.findOne).toHaveBeenCalled();
+        expect(User.findOne).toHaveBeenCalled();
         expect(res.body).toEqual({ id: "123456789123456789012345" });
     })
 
     test("retornar erro na requisição para retornar id de fornecedor.", async function () {
-        mockQueryResult(Supplier, "findOne", null);
+        mockQueryResult(User, "findOne", null);
         const res = await request(app).get("/account/supplier/123").expect(404);
         expect(res.body).toEqual({ err: "Fornecedor não encontrado" });
     })
 
-    test.each(userType)("Cadastrar usuário %s. /account/cadastro", async function (type, model, userData) {
+    test("Cadastrar usuário %s. /account/cadastro", async function () {
         await postUserReq({
             url: "/account/cadastro",
             status: 200,
-            expectedResponse: { [userData.type]: userData.name }
-        }, userData);
+            expectedResponse: "Sucesso"
+        }, userData, "text");
     })
 
-    test.each(userType)("Lançar erro caso %s já exista", async function (type, model, userData) {
+    test("Lançar erro caso %s já exista", async function () {
         err.code = 11000;
 
-        jest.spyOn(model.prototype, "save").mockRejectedValue(err);
+        jest.spyOn(User.prototype, "save").mockRejectedValue(err);
 
         await postUserReq({
             url: "/account/cadastro",
@@ -170,15 +164,15 @@ describe("Testes de account.js", function () {
         }, userData);
     });
 
-    test.each(userType)("Fazer login. /supplier/login", async function (type, model, userData) {
+    test("Fazer login. /supplier/login", async function () {
         await postUserReq({
             url: "/account/login",
             status: 200,
-            expectedResponse: { [userData.type]: userData.name }
-        }, userData);
+            expectedResponse: "Sucesso"
+        }, userData, "text");
     });
 
-    test.each(userType)("Lançar erro caso senha de login esteja incorreta", async function (type, model, userData) {
+    test("Lançar erro caso senha de login esteja incorreta", async function () {
         jest.spyOn(bcrypt, "compare").mockResolvedValue(false);
 
         await postUserReq({
@@ -188,7 +182,7 @@ describe("Testes de account.js", function () {
         }, userData);
     });
 
-    test.each(userType)("Pegar dados do usuário para auto-preenchimento em campos de formulário para edição. GET account/:type/:username/edit", async function (type, model, userData) {
+    test("Pegar dados do usuário para auto-preenchimento em campos de formulário para edição. GET account/:type/:username/edit", async function () {
         const editData = {
             id: "123456789123456789012345",
             name: userData.name,
@@ -196,65 +190,64 @@ describe("Testes de account.js", function () {
             address: userData.address,
         };
 
-        const res1 = await request(app).get(`/account/${type}/teste/edit`).expect(200);
+        const res1 = await request(app).get(`/account/teste/edit`).expect(200);
         expect(res1.body).toEqual({ data: editData });
     });
 
-    test.each(userType)("Tratar erro ao pegar dados do usuário", async function (type, model, userData) {
+    test("Tratar erro ao pegar dados do usuário", async function () {
         getUser.mockImplementation(() => {
             throw new Error();
         });
 
-        const res1 = await request(app).get(`/account/${type}/teste/edit`).expect(500);
+        const res1 = await request(app).get(`/account/teste/edit`).expect(500);
         expect(res1.body).toEqual({ err: "Erro interno no servidor" });
     })
 
-    test.each(userType)("Editar usuario. POST account/:type/:username/edit", async function (type, model, userData) {
+    test("Editar usuario. POST account/:type/:username/edit", async function () {
         await postUserReq({
-            url: `/account/${type}/teste/edit`,
+            url: `/account/teste/edit`,
             status: 200,
-            expectedResponse: { [userData.type]: userData.name }
-        }, userData);
+            expectedResponse: "Sucesso"
+        }, userData, "text");
     })
 
-    test.each(userType)("Tratar erro ao atualizar dados", async function (type, model, userData) {
+    test("Tratar erro ao atualizar dados", async function () {
         updateOneUser.mockImplementation(() => {
             throw new Error();
         })
 
         await postUserReq({
-            url: `/account/${type}/teste/edit`,
+            url: `/account/teste/edit`,
             status: 500,
             expectedResponse: { err: "Erro interno no servidor" }
         }, userData);
     })
 
-    test.each(userType)("Editar senha de %s. /:type/:username/edit/senha", async function (type, model) {
-        mockBasicModelOperations(Supplier, modelDataTest);
+    test("Editar senha de %s. /:type/:username/edit/senha", async function () {
         await postUserReq({
-            url: `/account/${type}/teste/edit/senha`,
+            url: `/account/teste/edit/senha`,
             status: 200,
             expectedResponse: "Sucesso"
         }, editPassword, "text");
-        expect(model.prototype.save).toHaveBeenCalled();
+        expect(User.prototype.save).toHaveBeenCalled();
     })
 
-    test.each(userType)("Lançar erro caso %s não seja encontrado", async function (type, model) {
+    test("Lançar erro caso %s não seja encontrado", async function () {
         getUser.mockImplementation(() => {
             throw new HTTPErrors("Usuario não encontrado", 404)
         })
         await postUserReq({
-            url: `/account/${type}/teste/edit/senha`,
+            url: `/account/teste/edit/senha`,
             status: 404,
             expectedResponse: { err: "Usuario não encontrado" }
         }, editPassword);
-        expect(getUser).toHaveBeenCalledWith("teste", type, {search: "name"});
+        expect(getUser).toHaveBeenCalledWith({name: "teste"});
     });
 
-    test.each(userType)("Lançar erro caso senha do %s esteja incorreta", async function (type, model, userData) {
+    test("Lançar erro caso senha do %s esteja incorreta", async function () {
         jest.spyOn(bcrypt, "compare").mockResolvedValue(false);
         await postUserReq({
-            url: `/account/${type}/teste/edit/senha`,
+            url: `/account/teste/edit/senha`,
             status: 401,
             expectedResponse: { err: "Senha incorreta" }
         }, editPassword);
@@ -323,7 +316,7 @@ describe("Testes de comercial.js", function () {
     });
 
     test("Lançar erro caso fornecedor não encontrado", async function () {
-        mockQueryResult(Supplier, "findOne", null);
+        mockQueryResult(User, "findOne", null);
 
         const res = await request(app).get("/comercial/fornecedor/get/teste").expect(404);
         expect(res.body).toEqual({ err: "Usuário não encontrado" });
@@ -340,7 +333,7 @@ describe("Testes de comercial.js", function () {
     });
 
     test("Lançar erro caso usuário não esteja ativo.", async function () {
-        mockQueryResult(Supplier, "findOne", { ...modelDataTest, active: false });
+        mockQueryResult(User, "findOne", { ...modelDataTest, active: false });
 
         const res = await request(app).post("/comercial/fornecedor/produto")
             .attach("image", image)

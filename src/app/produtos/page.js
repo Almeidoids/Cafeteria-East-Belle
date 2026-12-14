@@ -75,7 +75,7 @@ export default function Produtos() {
 
         verifyLogin()
             .then(async function (value) {
-                if (value.type === "supplier") {
+                if (value.isSupplier === true) {
                     const supplierId = await getSupplier(value);
                     getProducts(supplierId);
                     setIsLogged(true);

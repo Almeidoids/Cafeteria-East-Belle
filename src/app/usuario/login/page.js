@@ -74,7 +74,7 @@ async function login(e, setAlert) {
     const data = {
         identityDocument: e.target.email.value,
         password: e.target.password.value,
-        type: "client",
+        isSupplier: false,
     }
 
     const res = await fetch("/account/login", {
@@ -85,7 +85,6 @@ async function login(e, setAlert) {
 
     if (!res.ok) {
         const error = await res.json();
-        console.log(error);
         setAlert(error.err)
     }
 

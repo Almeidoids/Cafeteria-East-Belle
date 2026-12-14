@@ -3,14 +3,13 @@ const HTTPErrors = require("./HTTPErrors");
 
 function setTkn(req, res) {
     const { name } = req.body;
-    const type = req.type;
-    const data = {[`${type}`] : name};
+    const isSupplier = req.isSupplier;
 
-    const acessToken = jwt.sign({ name, type }, process.env.secretKey, { expiresIn: "30m" });
-    const refreshToken = jwt.sign({ name, type }, process.env.secretKey, { expiresIn: "3d" });
+    const acessToken = jwt.sign({ name, isSupplier }, process.env.secretKey, { expiresIn: "30m" });
+    const refreshToken = jwt.sign({ name, isSupplier }, process.env.secretKey, { expiresIn: "3d" });
 
     setTknCookies(res, acessToken, refreshToken);
-    res.json(data);
+    res.send("Sucesso");
 }
 
 function setTknCookies(res, acessToken, refreshToken) {
@@ -49,6 +48,7 @@ function getTkn(req, res) {
             throw new HTTPErrors("Acesso NÃO autorizado", 403);
         };
 
+        console.log(user);
         returnTkn = user;
     })
 
@@ -78,8 +78,8 @@ function refreshTkn(refreshToken, res) {
             throw new HTTPErrors("Sua sessão expirou", 403);
         }
 
-        const newAcessToken = jwt.sign({ name: user.name, type: user.type }, process.env.secretKey, { expiresIn: "30m" });
-        const newRefreshToken = jwt.sign({ name: user.name, type: user.type }, process.env.secretKey, { expiresIn: "3d" });
+        const newAcessToken = jwt.sign({ name: user.name, isSupplier: user.isSupplier }, process.env.secretKey, { expiresIn: "30m" });
+        const newRefreshToken = jwt.sign({ name: user.name, isSupplier: user.isSupplier }, process.env.secretKey, { expiresIn: "3d" });
 
         setTknCookies(res, newAcessToken, newRefreshToken);
 

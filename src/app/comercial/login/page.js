@@ -109,7 +109,7 @@ async function login(e, setAlert) {
     const data = {
         identityDocument: e.target.identityDocument.value,
         password: e.target.password.value,
-        type: "supplier"
+        isSupplier: true
     }
 
     const res = await fetch("/account/login", {

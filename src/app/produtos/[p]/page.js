@@ -43,7 +43,6 @@ export default function P({ params }) {
 
             else {
                 const result = await res.json();
-                console.log(result)
                 const productData = result.product;
 
                 setProduct(productData);

@@ -5,7 +5,7 @@ const app = express.Router();
 const connect = require("./util/connect");
 
 // Constants 
-const { Supplier, Products } = require("./models/models");
+const { Products } = require("./models/models");
 const HTTPErrors = require("./util/HTTPErrors");
 
 app.use(express.json());

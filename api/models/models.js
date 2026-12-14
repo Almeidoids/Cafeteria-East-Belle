@@ -29,7 +29,7 @@ const ProductsSchema = new Schema({
     offer: { type: Number, },
     images: [{ type: Buffer, }],
     buyed: { type: Number, required: true, },
-    supplier: { type: Schema.Types.ObjectId, ref: "Fornecedores" },
+    supplier: { type: Schema.Types.ObjectId, ref: "Usuario" },
     expireAt: { type: Date, expires: 0 },
 });
 

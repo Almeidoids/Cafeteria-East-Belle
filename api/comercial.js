@@ -7,7 +7,7 @@ const upload = multer();
 const connect = require("./util/connect");
 
 //Constants
-const { Supplier, Products} = require("./models/models");
+const { User, Products} = require("./models/models");
 const HTTPErrors = require("./util/HTTPErrors");
 
 app.use(express.json());
@@ -20,7 +20,7 @@ app.get("/fornecedor/get/:fornecedor", connect,
         const name = req.params.fornecedor; // Pega o nome do fornecedor
 
         try {
-            const supplier = await Supplier.findOne({ name: name }).exec(); // Encontra o fornecedor pelo nome no BD
+            const supplier = await User.findOne({ name: name, isSupplier: true }).exec(); // Encontra o fornecedor pelo nome no BD
 
             if (!supplier) throw new HTTPErrors("Usuário não encontrado", 404)
 
@@ -61,7 +61,7 @@ app.route("/fornecedor/produto").post(upload.array("image", 4), connect,
         })
 
         try {
-            const supplier = await Supplier.findOne({ name: supplierName }).exec();
+            const supplier = await User.findOne({ name: supplierName, isSupplier: true }).exec();
             if (!supplier.active) throw new HTTPErrors("É necessário <a href = '/verificarConta'>verificar</a> sua conta para criar produtos", 403);
 
             const newProduct = new Products({
@@ -88,7 +88,7 @@ app.route("/fornecedor/produto").post(upload.array("image", 4), connect,
     const name = req.query.supplier;
 
     try {
-        const supplier = await Supplier.findOne({ name: name }).exec();
+        const supplier = await User.findOne({ name: name, isSupplier: true }).exec();
 
         await Products.deleteMany({ supplier: supplier._id });
 

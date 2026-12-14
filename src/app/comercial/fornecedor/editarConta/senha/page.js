@@ -48,7 +48,7 @@ export default function EditarSenha({ }) {
                 <div>
                     <BackBtn onClick={() => redirect(`/comercial/fornecedor/`)} />
 
-                    <form onSubmit={(e) => redefinePassword(e, setAlert, { name: path, type: "supplier" })} className={styles.editForm}>
+                    <form onSubmit={(e) => redefinePassword(e, setAlert, { name: path, isSupplier: true })} className={styles.editForm}>
                         <div className={`${styles.algnInputs} ${styles.algnEdtSupplier}`}>
                             <label className={`${styles.lbl} ${styles.lblEdtSupplier}`} htmlFor="password" >Senha:</label>
                             <input

@@ -27,7 +27,7 @@ app.get("/supplier/:supplier", connect, async (req, res, next) => {
     const { supplier } = req.params;
 
     try {
-        const dbSupplier = await Supplier.findOne({ name: supplier }).exec();
+        const dbSupplier = await User.findOne({ name: supplier, isSupplier: true }).exec();
 
         if (!dbSupplier) throw new HTTPErrors("Fornecedor não encontrado", 404);
         else res.json({ id: dbSupplier._id });
@@ -42,12 +42,13 @@ app.post("/cadastro", connect,
 
     async function (req, res, next) {
         const data = await adjustUserDataBeforeSave(req);
-        const type = req.body.type;
-        const newUser = createUser(type, data);
+        const isSupplier = req.body.isSupplier;
+        const newUser = createUser(data);
 
         try {
             await newUser.save();
-            req.type = type;
+            req.isSupplier = isSupplier;
+            console.log("Tudo foi um sucesso")
             next();
         }
         catch (err) {
@@ -60,9 +61,9 @@ app.post("/cadastro", connect,
 
 app.post("/login", connect,
     async function (req, res, next) {
-        const { identityDocument, password, type } = req.body;
+        const { identityDocument, password, isSupplier } = req.body;
         try {
-            const user = await getUser(identityDocument, type);
+            const user = await getUser({cnpj_cpf: identityDocument});
             const cryPassword = user.password;
             const uncryPassword = await bcrypt.compare(password, cryPassword);
             
@@ -71,7 +72,7 @@ app.post("/login", connect,
             }
 
             req.body.name = user.name;
-            req.type = type;
+            req.isSupplier = isSupplier;
             next()
         }
         catch (err) {
@@ -81,12 +82,11 @@ app.post("/login", connect,
     setTkn
 );
 
-app.route("/:type/:username/edit").get(connect, async (req, res, next) => {
-    const { username, type } = req.params;
+app.route("/:username/edit").get(connect, async (req, res, next) => {
+    const { username } = req.params;
 
     try {
-        const search = "name";
-        const user = await getUser(username, type, {search});
+        const user = await getUser({name: username});
 
         const data = {
             id: user._id,
@@ -102,15 +102,15 @@ app.route("/:type/:username/edit").get(connect, async (req, res, next) => {
         next(err);
     }
 })
-    .post(connect, async (req, res) => {
+    .post(connect, async (req, res, next) => {
         const items = req.body;
-        const { username, type } = req.params;
+        const { username, isSupplier } = req.params;
 
         try {
-            await updateOneUser(items, type, {key: "name", value: username});
+            await updateOneUser({name: username}, items);
 
             if ("name" in items) {
-                req.type = type;
+                req.isSupplier = isSupplier;
                 setTkn(req, res);
             }
         }
@@ -121,12 +121,12 @@ app.route("/:type/:username/edit").get(connect, async (req, res, next) => {
     }
 )
 
-app.post("/:type/:username/edit/senha", connect, async (req, res, next) => {
+app.post("/:username/edit/senha", connect, async (req, res, next) => {
     const { oldPassword, newPassword } = req.body;
-    const { username, type } = req.params;
+    const { username } = req.params;
     
     try {
-        const user = await getUser(username, type, {search: "name"});
+        const user = await getUser({name: username});
 
         const verifyPassword = await bcrypt.compare(oldPassword, user.password);
 

@@ -23,7 +23,7 @@ import editAccount from "../../../../util/account";
 export default function EditarConta() {
     const [alert, setAlert] = useState(null);
     const [isLogged, setIsLogged] = useState(true);
-    const [bdDate, setBdData] = useState(null);
+    const [bdData, setBdData] = useState(null);
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [address, setAddress] = useState("");
@@ -46,7 +46,7 @@ export default function EditarConta() {
                 setTimeout(() => redirect(`/`), 2000);
             }
 
-            const res = await fetch(`/account/client/${user}/edit`);
+            const res = await fetch(`/account/${user}/edit`);
 
             if (!res.ok) {
                 console.log("erro");
@@ -56,7 +56,7 @@ export default function EditarConta() {
             const result = await res.json();
             const { data } = result;
 
-            setBdData({ data, type: "client" });
+            setBdData({ data, isSupplier: false });
 
             setName(data.name);
             setEmail(data.email);
@@ -78,7 +78,7 @@ export default function EditarConta() {
             }
 
             {isLogged &&
-                <form className={styles.form} onSubmit={(e) => editAccount(e, bdDate, setAlert)} style={{ width: "40%" }}>
+                <form className={styles.form} onSubmit={(e) => editAccount(e, bdData, setAlert)} style={{ width: "40%" }}>
                     <label className={styles.lbl} htmlFor="name">Nome completo</label>
                     <input
                         required

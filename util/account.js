@@ -1,14 +1,20 @@
 import { redirect } from "next/navigation";
 
+const pathToRedirectBySupplier = Object.freeze({
+    true : `/comercial/fornecedor/`,
+    false : "/"
+});
+
 export default async function editAccount(e, bdData, setAlert) {
     e.preventDefault();
+    console.log(bdData);
 
     let [items, data] = setAccountItemsBy(e, bdData);
-    const type = bdData.type;
+    const isSupplier = bdData.isSupplier;
 
     items = deleteNotEdited(items, data);
-    const res = await makeEditRequestBy(type, data.name, items);
-    leadResult(res, setAlert, type);
+    const res = await makeEditRequestBy(data.name, items);
+    leadResult(res, setAlert, isSupplier);
 }
 
 export function setAccountItemsBy(e, bdData) {
@@ -18,7 +24,7 @@ export function setAccountItemsBy(e, bdData) {
         address: e.target.address.value,
     }
     const { data } = bdData;
-    delete data.type;
+    delete data.isSupplier;
 
     return [items, data];
 }
@@ -31,8 +37,8 @@ export function deleteNotEdited(items, data) {
     return items;
 }
 
-export async function makeEditRequestBy(type, name, items) {
-    const res = await fetch(`/account/${type}/${name}/edit`, {
+export async function makeEditRequestBy(name, items) {
+    const res = await fetch(`/account/${name}/edit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(items),
@@ -41,12 +47,13 @@ export async function makeEditRequestBy(type, name, items) {
     return res;
 }
 
-function leadResult(res, setAlert, type) {
+function leadResult(res, setAlert, isSupplier) {
     if (!res.ok) {
         setErrorAlert(setAlert, res);
     }
     else {
-        redirectBy(type);
+        // redirectBy(isSupplier);
+        redirect(pathToRedirectBySupplier[isSupplier]);
     }
 }
 
@@ -55,7 +62,7 @@ async function setErrorAlert(setAlert, res) {
     setAlert(error);
 }
 
-function redirectBy(type) {
+function redirectBy(isSupplier) {
     if (type === "supplier") {
         console.log("fornecedor");
         redirect(`/comercial/fornecedor/`);
@@ -72,8 +79,8 @@ export async function redefinePassword(e, setAlert, userInfo) {
     const [oldPassword, newPassword, repeatPassword] = getPasswordsBy(e.target);
 
     if (newPassword === repeatPassword) {
-        const res = await makeEditPasswordRequestBy(oldPassword, newPassword, `/account/${userInfo.type}/${userInfo.name}/edit/senha`);
-        leadResult(res, setAlert, userInfo.type);
+        const res = await makeEditPasswordRequestBy(oldPassword, newPassword, `/account/${userInfo.name}/edit/senha`);
+        leadResult(res, setAlert, userInfo.isSupplier);
     }
 
     else {

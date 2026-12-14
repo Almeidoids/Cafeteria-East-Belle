@@ -47,9 +47,7 @@ export default function EditSupplier({ }) {
                 setTimeout(() => redirect(`/comercial/cadastro`), 1000 * 2);
             }
 
-            const res = await fetch(`/account/supplier/${fornecedor}/edit`);
-
-            console.log(fornecedor);
+            const res = await fetch(`/account/${fornecedor}/edit`);
             setPath(fornecedor);
 
             if (!res.ok) {
@@ -58,8 +56,9 @@ export default function EditSupplier({ }) {
 
             const result = await res.json();
             const { data } = result;
+            console.log(data);
 
-            setBdData({ data, type: "supplier" });
+            setBdData({ data, isSupplier: true });
 
             setName(data.name);
             setEmail(data.email);

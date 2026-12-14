@@ -119,7 +119,7 @@ async function cadastro(e, setAlert) {
         identityDocument: e.target.identityDocument.value,
         address: e.target.address.value,
         password: e.target.password.value,
-        type: "supplier"
+        isSupplier: true
     }
 
     const res = await fetch("/account/cadastro", {

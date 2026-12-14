@@ -100,10 +100,8 @@ async function cadastro(e, setAlert) {
         identityDocument: e.target.cpf.value,
         address: e.target.address.value,
         password: e.target.password.value,
-        type: "client"
+        isSupplier: false
     }
-
-    console.log(data);
 
     const res = await fetch("/account/cadastro", {
         method: "POST",
@@ -113,7 +111,6 @@ async function cadastro(e, setAlert) {
 
     if (!res.ok) {
         const error = await res.json();
-        console.log(error);
         setAlert(error.err)
     }
 

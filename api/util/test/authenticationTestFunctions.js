@@ -12,7 +12,7 @@ function expectSignResultWithValues(index, expireTime, req) {
     expect(jwt.sign.mock.calls[index]).toEqual([
         {
             name: req.body.name,
-            type: req.type,
+            isSupplier: req.isSupplier,
         }, process.env.secretKey, 
         
         {
@@ -41,7 +41,7 @@ function mockJWTVerify(error = false) {
     jwt.verify = jest.fn((token, password, callback) => {
         callback(error, {
             name: "teste",
-            type: "client",
+            isSupplier: false,
         });
     });
 
@@ -55,7 +55,7 @@ function testGetTkn(req, res, tkn) {
     expect(jwt.verify.mock.calls[0][0]).toBe(tkn);
     expect(result).toEqual({
         name: "teste",
-        type: "client",
+        isSupplier: false,
     })
 }
 

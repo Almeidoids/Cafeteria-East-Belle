@@ -23,12 +23,12 @@ export default function Menu({ ref, style }) {
     useEffect(() => {
         verifyLogin()
             .then(value => {
+                console.log(value);
                 if (value) setUser(value)
                 setIsLogged(true);
             })
             .catch(() => {
                 setIsLogged(false)
-                console.log("teste");
             });
     }, [])
 
@@ -45,7 +45,7 @@ export default function Menu({ ref, style }) {
                     <ButtonUserNotLogged />
                 }
                 {isLogged &&
-                    <ButtonUserLogged user={user.name} type={user.type} />
+                    <ButtonUserLogged user={user.name} isSupplier={user.isSupplier} />
                 }
 
                 <button
@@ -102,8 +102,8 @@ function ButtonUserNotLogged({ }) {
     )
 }
 
-function ButtonUserLogged({ user, type }) {
-    const pathEdit = type === "client" ? "/usuario/editarConta" : "/comercial/fornecedor/editarConta";
+function ButtonUserLogged({ user, isSupplier }) {
+    const pathEdit = isSupplier ? "/comercial/fornecedor/editarConta" : "/usuario/editarConta";
 
     return (
         <div className={`${styles.Link} ${styles.desaparecer} dropdown`}>
@@ -119,7 +119,7 @@ function ButtonUserLogged({ user, type }) {
                 <h6 className={styles.titleUser}>{user}</h6>
                 <Link className={styles.dropdownLinks} href={pathEdit}><button className={styles.button}>Editar conta</button></Link>
                 <Link className={styles.dropdownLinks} href="/comercial/login"><button className={styles.button}>Pedidos</button></Link>
-                {type === "supplier" &&
+                {isSupplier &&
                     <Link className={styles.dropdownLinks} href="/comercial/fornecedor"><button className={styles.button}>Produtos</button></Link>
                 }
                 <button className={styles.button} onClick={exitAccount} >Sair da conta</button>

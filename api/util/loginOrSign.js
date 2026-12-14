@@ -1,4 +1,4 @@
-const { Client, Supplier } = require("../models/models");
+const { Client, Supplier, User } = require("../models/models");
 const bcrypt = require("bcrypt");
 const HTTPErrors = require("./HTTPErrors");
 
@@ -8,7 +8,7 @@ const user = Object.freeze({
 });
 
 async function adjustUserDataBeforeSave(req) {
-    let { name, address, password, email, identityDocument } = req.body;
+    let { name, address, password, email, identityDocument, isSupplier } = req.body;
     const cryPassword = await bcrypt.hash(password, 10);
 
     return {
@@ -16,41 +16,41 @@ async function adjustUserDataBeforeSave(req) {
         email: email,
         address: address,
         password: cryPassword,
-        [req.body.type === "client" ? "cpf" : "cnpj_cpf"]: identityDocument
+        cnpj_cpf: identityDocument,
+        isSupplier: isSupplier
     }
 }
 
-function createUser(type, data) {
-    return new user[type].model(data);
+function createUser(data) {
+    return new User(data);
 }
 
 function ChangeErrToHttpErrorIfIsUserDuplicated(err) {
+    console.log("Erro lançado");
+    console.log(err);
     if (err.code === 11000) {
         return new HTTPErrors("Este usuário já existe", 400);
     }
+    console.log("Após if");
 
     return err;
 }
 
-async function getUser(identifier, type, { search } = user[type]) {
-    const { model } = user[type];
-    console.log(model);
-    const returnUser = await user[type].findOne({ [`${search}`]: identifier }).exec();
+async function getUser(search) {
+    const returnUser = await User.findOne(search).exec();
     throwErrorIfNotFinded(returnUser);
 
     return returnUser;
 }
 
 function throwErrorIfNotFinded(target) {
-    console.log(target);
     if (!target) {
         throw new HTTPErrors("Usuario não encontrado", 404);
     }
 }
 
-async function updateOneUser(items, type, search) {
-    const { model } = user[type];
-    const returnUser = await model.findOneAndUpdate({ [`${search.key}`]: search.value }, { $set: items })
+async function updateOneUser(search, items) {
+    const returnUser = await User.findOneAndUpdate(search, { $set: items })
     throwErrorIfNotFinded(returnUser);
 
     return returnUser;

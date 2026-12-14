@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 
 //Componentes
 import Menu from "../../../../../components/menu"
@@ -52,7 +51,7 @@ export default function EditarConta() {
             {isLogged &&
                 <form
                     className={styles.form}
-                    onSubmit={(e) => redefinePassword(e, setAlert, { name: username, type: "client" })}
+                    onSubmit={(e) => redefinePassword(e, setAlert, { name: username, isSupplier: false })}
                     style={{ width: "40%" }}
                 >
                     <label className={styles.lbl} htmlFor="pass">Senha</label>

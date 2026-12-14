@@ -36,13 +36,14 @@ describe("Testando funções de authentication.js", function () {
         res = {
             cookie: jest.fn(),
             json: jest.fn(),
+            send: jest.fn()
         };
 
         req = {
             body: {
                 name: "teste"
             },
-            type: "client",
+            isSupplier: false,
             headers: {
                 cookie: `acessToken=${tkns.access};refreshToken=${tkns.refresh}`
             }
@@ -54,7 +55,7 @@ describe("Testando funções de authentication.js", function () {
     test("Criar ou alterar um token para usuário. Função setTkn", function () {
         setTkn(req, res);
         testResultOfSignJWT(req);
-        expect(res.json).toHaveBeenCalledWith({ [req.type]: req.body.name });
+        expect(res.send).toHaveBeenCalled();
     });
 
     test("Guardar tokens em cookies. Função setTkn", function () {
@@ -170,24 +171,23 @@ describe("Testando funções de loginOrSign.js", function () {
         createReq();
 
         jest.spyOn(bcrypt, "hash").mockResolvedValue("123456");
-        mockModelFunctions("supplier");
-        mockModelFunctions("client");
+        mockModelFunctions();
     })
 
     test("Pegar corpo da requisição como fornecedor", async function () {
-        await expectUserDataToBePrepared("supplier");
+        await expectUserDataToBePrepared(true);
     });
 
     test("Pegar corpo da requisição como cliente", async function () {
-        await expectUserDataToBePrepared("client");
+        await expectUserDataToBePrepared(false);
     })
 
     test("Criar modelo de usuário como fornecedor", async function () {
-        await expectUserModelToBeCreated("supplier");
+        await expectUserModelToBeCreated(true);
     });
 
     test("Criar modelo de usuario como cliente", async function () {
-        await expectUserModelToBeCreated("client");
+        await expectUserModelToBeCreated(false);
     })
 
     test("Lançar erro 400 caso usuário já exista no cadastro de usuários", function () {
@@ -202,30 +202,20 @@ describe("Testando funções de loginOrSign.js", function () {
         expectOriginalErrorToBeReturned(new Error("Erro no servidor"));
     })
 
-    test("Procurar fornecedor", async function () {
-        await expectUserToBeFound("supplier");
+    test("Procurar fornecedor ou cliente", async function () {
+        await expectUserToBeFound();
     });
 
-    test("Procurar cliente", async function () {
-        await expectUserToBeFound("client");
-    })
-
     test("Lançar erro caso não encontre fornecedor ou cliente", async function () {
-        await expectNotFoundErrorWhenUserNotFound("supplier");
-        await expectNotFoundErrorWhenUserNotFound("client");
+        await expectNotFoundErrorWhenUserNotFound();
     })
 
-    test("Atualizar fornecedor", async function () {
-        await expectUpdatedUser("supplier");
-    })
-
-    test("Atualizar cliente", async function () {
-        await expectUpdatedUser("client");
+    test("Atualizar fornecedor ou cliente", async function () {
+        await expectUpdatedUser();
     })
 
     test("Lançar erro caso não encontre fornecedor ou cliente para atualizar", async function () {
-        await expectNotFoundErrorWhenUserNotFoundInUpdate("supplier");
-        await expectNotFoundErrorWhenUserNotFoundInUpdate("client");
+        await expectNotFoundErrorWhenUserNotFoundInUpdate();
     })
 
     afterEach(() => {
