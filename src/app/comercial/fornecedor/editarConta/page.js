@@ -142,7 +142,7 @@ export default function EditSupplier({ }) {
                 </div>
             }
 
-            <Alert alert={alert} setAlert={setAlert} style={{ backgroundColor: "#D81159", display: alert ? "flex" : "none" }} />
+            <Alert alert={alert} setAlert={setAlert} type = "failure" />
         </div>
     )
 }

@@ -6,6 +6,21 @@
     justify-content: center;
 }
 
+.notActiveText {
+    text-align: center;
+    margin-top: 5%;
+}
+
+.btnActiveAccount {
+    width: 10rem;
+    margin-top: 5%;
+    border: none;
+    background-color: #40C9A2;
+    border-radius: 5px;
+    font-family: var(--candal);
+    color: #2b061e;
+}
+
 .algn {
     display: flex;
     justify-content: space-evenly;

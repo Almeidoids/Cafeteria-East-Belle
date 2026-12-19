@@ -3,10 +3,10 @@ const HTTPErrors = require("./HTTPErrors");
 
 function setTkn(req, res) {
     const { name } = req.body;
-    const isSupplier = req.isSupplier;
+    const { isSupplier, active } = req;
 
-    const acessToken = jwt.sign({ name, isSupplier }, process.env.secretKey, { expiresIn: "30m" });
-    const refreshToken = jwt.sign({ name, isSupplier }, process.env.secretKey, { expiresIn: "3d" });
+    const acessToken = jwt.sign({ name, isSupplier, active }, process.env.secretKey, { expiresIn: "30m" });
+    const refreshToken = jwt.sign({ name, isSupplier, active }, process.env.secretKey, { expiresIn: "3d" });
 
     setTknCookies(res, acessToken, refreshToken);
     res.send("Sucesso");
@@ -48,7 +48,6 @@ function getTkn(req, res) {
             throw new HTTPErrors("Acesso NÃO autorizado", 403);
         };
 
-        console.log(user);
         returnTkn = user;
     })
 
@@ -78,8 +77,16 @@ function refreshTkn(refreshToken, res) {
             throw new HTTPErrors("Sua sessão expirou", 403);
         }
 
-        const newAcessToken = jwt.sign({ name: user.name, isSupplier: user.isSupplier }, process.env.secretKey, { expiresIn: "30m" });
-        const newRefreshToken = jwt.sign({ name: user.name, isSupplier: user.isSupplier }, process.env.secretKey, { expiresIn: "3d" });
+        const newAcessToken = jwt.sign({ 
+            name: user.name, 
+            isSupplier: user.isSupplier, 
+            active: user.active 
+        }, process.env.secretKey, { expiresIn: "30m" });
+        const newRefreshToken = jwt.sign({ 
+            name: user.name, 
+            isSupplier: user.isSupplier, 
+            active: user.active 
+        }, process.env.secretKey, { expiresIn: "3d" });
 
         setTknCookies(res, newAcessToken, newRefreshToken);
 
@@ -89,4 +96,9 @@ function refreshTkn(refreshToken, res) {
     return resultTkn;
 }
 
-module.exports = { setTkn, getTkn };
+function setVerifyAccountTkn(user) {
+    const verifyTkn = jwt.sign({ _id: user._id }, process.env.secretKey, { expiresIn: "15m" });
+    return verifyTkn;
+}
+
+module.exports = { setTkn, getTkn, setVerifyAccountTkn };

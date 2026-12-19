@@ -5,10 +5,11 @@ const nodemailer = require("nodemailer");
 
 // UTIL
 const connect = require("./util/connect");
-const { getTkn, setTkn } = require("./util/authentication");
-const { Supplier, Client, User } = require("./models/models");
+const { getTkn, setTkn, setVerifyAccountTkn } = require("./util/authentication");
+const { User } = require("./models/models");
 const { createUser, ChangeErrToHttpErrorIfIsUserDuplicated, getUser, adjustUserDataBeforeSave, updateOneUser } = require("./util/loginOrSign");
 const HTTPErrors = require("./util/HTTPErrors");
+const createEmailTransport = require("./util/email");
 
 app.use(express.json());
 
@@ -48,7 +49,7 @@ app.post("/cadastro", connect,
         try {
             await newUser.save();
             req.isSupplier = isSupplier;
-            console.log("Tudo foi um sucesso")
+            req.active = false;
             next();
         }
         catch (err) {
@@ -63,16 +64,17 @@ app.post("/login", connect,
     async function (req, res, next) {
         const { identityDocument, password, isSupplier } = req.body;
         try {
-            const user = await getUser({cnpj_cpf: identityDocument});
+            const user = await getUser({ cnpj_cpf: identityDocument });
             const cryPassword = user.password;
             const uncryPassword = await bcrypt.compare(password, cryPassword);
-            
+
             if (!uncryPassword) {
                 throw new HTTPErrors("Senha incorreta", 401);
             }
 
             req.body.name = user.name;
             req.isSupplier = isSupplier;
+            req.active = user.active;
             next()
         }
         catch (err) {
@@ -86,7 +88,7 @@ app.route("/:username/edit").get(connect, async (req, res, next) => {
     const { username } = req.params;
 
     try {
-        const user = await getUser({name: username});
+        const user = await getUser({ name: username });
 
         const data = {
             id: user._id,
@@ -107,10 +109,11 @@ app.route("/:username/edit").get(connect, async (req, res, next) => {
         const { username, isSupplier } = req.params;
 
         try {
-            await updateOneUser({name: username}, items);
+            const user = await updateOneUser({ name: username }, items);
 
             if ("name" in items) {
                 req.isSupplier = isSupplier;
+                req.active = user.active;
                 setTkn(req, res);
             }
         }
@@ -119,14 +122,14 @@ app.route("/:username/edit").get(connect, async (req, res, next) => {
             next(err);
         }
     }
-)
+    )
 
 app.post("/:username/edit/senha", connect, async (req, res, next) => {
     const { oldPassword, newPassword } = req.body;
     const { username } = req.params;
-    
+
     try {
-        const user = await getUser({name: username});
+        const user = await getUser({ name: username });
 
         const verifyPassword = await bcrypt.compare(oldPassword, user.password);
 
@@ -149,29 +152,46 @@ app.post("/:username/edit/senha", connect, async (req, res, next) => {
     }
 })
 
-app.post("/sendVerifyEmail", async (req, res, next) => {
+app.post("/sendVerifyEmail", connect, async (req, res, next) => {
+    const username = req.body.user;
     try {
-        req.user = getTkn(req, res);
-        const type = req.user.type;
-
-        if (type === "supplier") {
-            user = await Supplier.findOne({ name: username }).exec();
-            req.identityDocument = user.cnpj_cpf;
-        }
-        if (type === "client") {
-            user = await Client.findOne({ name: username }).exec();
-            req.identityDocument = user.cpf;
-        }
-
-        if (!user) throw new HTTPErrors("Usuario não encontrado", 404);
-
+        const user = await getUser({ name: username });
+        req.email = user.email;
+        req.tkn = setVerifyAccountTkn(user);
         next();
     }
     catch (err) {
         next(err);
     }
-}, function(req, res) {
+}, async function (req, res, next) {
+    req.transport = createEmailTransport();
 
+    try {
+        const emailResult = await req.transport.sendMail({
+            from: "Cafeteria East Belle <cafeteriaeastbelle@gmail.com>",
+            to: req.email,
+            subject: `Valide sua conta`,
+            html: `
+                <center>
+                    <p>Valide sua conta clicando no botão abaixo</p>
+                    <br/>
+                    <a href = "localhost:3000/validate/${req.tkn}">
+                        <button>Valide sua conta</button>
+                    </a>
+                </center>
+            `,
+            text: `Valide sua conta.\n`,
+        })
+    
+        if (emailResult.rejected.length > 0) {
+            throw new HTTPErrors("Destinatário rejeitado.", 550);
+        }
+
+        res.json({text: "Email enviado! Acesse sua caixa de e-mail e siga as intruções para validar sua conta"});
+    }
+    catch (err) {
+        next(err);
+    }
 })
 
 app.get("/exit", (req, res) => {

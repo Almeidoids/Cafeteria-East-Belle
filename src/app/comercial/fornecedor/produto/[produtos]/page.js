@@ -36,10 +36,12 @@ export default function Produtos({ params }) {
     const [indexImg, setIndexImg] = useState(0);
     const [optionals, setOptionals] = useState(false);
     const [alert, setAlert] = useState(false);
+    const [alertType, setAlertType] = useState(false);
     const [path, setPath] = useState(null);
     const [isLogged, setIsLogged] = useState(true);
     const [reqError, setReqError] = useState("");
     const [bdData, setBdData] = useState(null);
+    const [isActive, setIsActive] = useState(true);
     const refFile = useRef(null);
     const refBtnImg = useRef(null);
     const refEffect = useRef(null);
@@ -53,6 +55,7 @@ export default function Produtos({ params }) {
                 name = await verifyLogin()
                     .then(value => {
                         setIsLogged(true);
+                        setIsActive(value.active);
                         return value.name;
                     });
             }
@@ -113,148 +116,158 @@ export default function Produtos({ params }) {
                 <div>
                     <BackBtn onClick={() => redirect(`/comercial/fornecedor`)} />
 
-                    <form onSubmit={(e) => postForm(e, sendImage, path, setAlert, bdData)} >
+                    {!isActive &&
+                        <div className = {styles.algnInputs} style = {{textAlign: "center", height: "100vh"}}>
+                            <p className = {`${styles.lbl} ${styles.notActiveText}`}>Valide sua conta primeiro para criar um produto</p>
+                            <p className = {`${styles.lbl} ${styles.notActiveText}`}>Para validar sua conta, pressione o botão abaixo, lhe será enviado um e-mail com as instruções para validar sua conta</p>
+                            <button className = {styles.btnActiveAccount} onClick = {() => sendValidateEmail(path.name, setAlert, setAlertType)}>Enviar E-mail</button>
+                        </div>
+                    }
 
-                        <div className={styles.algn}>
-                            <div className={styles.algnInputs}>
-                                <label className={styles.lbl} htmlFor="name" >Nome do Produto</label>
-                                <input
-                                    type="text"
-                                    name="name"
-                                    className={`${styles.input}`}
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    required
-                                />
-                                <label className={styles.lbl} htmlFor="description" >Descrição do Produto</label>
-                                <textarea
-                                    name="description"
-                                    className={`${styles.input} ${styles.resume}`}
-                                    required
-                                    rows="4"
-                                    cols="50"
-                                    maxLength="300"
-                                    value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                />
-                            </div>
+                    {isActive &&
+                        <form onSubmit={(e) => postForm(e, sendImage, path, setAlert, bdData, setAlertType)} >
 
-                            <div>
-
-                                <div className={styles.algnImage} >
-                                    <label
-                                        htmlFor="imagem"
-                                        className={styles.lbl}
-                                        ref={refLabel}
-                                        style={{
-                                            textAlign: "center",
-                                            display: !cropImage[0] ? "initial" : "none"
-                                        }}
-                                    >
-                                        Adicione uma Imagem de capa para seu produto
-                                    </label>
-
-                                    {cropImage[0] &&
-                                        <ChangeImg
-                                            cropImage={cropImage}
-                                            refFile={refFile}
-                                            setIndexImg={setIndexImg}
-                                            setShowModal={setShowModal}
-                                        />
-                                    }
-
-                                    <button
-                                        type="button"
-                                        className={`${styles.image} ${styles.btnImage}`}
-                                        ref={refBtnImg}
-                                        onClick={(e) => imageEffect(e, refFile.current, refEffect.current)}
-                                        style={{ display: !cropImage[0] ? "initial" : "none" }}
-                                    >
-                                        <div ref={refEffect} />
-                                        <i className={`bi bi-plus-circle-fill ${styles.iconImage}`} />
-                                    </button>
+                            <div className={styles.algn}>
+                                <div className={styles.algnInputs}>
+                                    <label className={styles.lbl} htmlFor="name" >Nome do Produto</label>
                                     <input
-                                        type="file"
-                                        accept="image/*"
-                                        name="imagem"
-                                        className={styles.input}
-                                        ref={refFile}
-                                        onChange={(e) => changeImage(e.target, setImage, refBtnImg.current, refLabel.current)}
+                                        type="text"
+                                        name="name"
+                                        className={`${styles.input}`}
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        required
+                                    />
+                                    <label className={styles.lbl} htmlFor="description" >Descrição do Produto</label>
+                                    <textarea
+                                        name="description"
+                                        className={`${styles.input} ${styles.resume}`}
+                                        required
+                                        rows="4"
+                                        cols="50"
+                                        maxLength="300"
+                                        value={description}
+                                        onChange={(e) => setDescription(e.target.value)}
                                     />
                                 </div>
+
+                                <div>
+
+                                    <div className={styles.algnImage} >
+                                        <label
+                                            htmlFor="imagem"
+                                            className={styles.lbl}
+                                            ref={refLabel}
+                                            style={{
+                                                textAlign: "center",
+                                                display: !cropImage[0] ? "initial" : "none"
+                                            }}
+                                        >
+                                            Adicione uma Imagem de capa para seu produto
+                                        </label>
+
+                                        {cropImage[0] &&
+                                            <ChangeImg
+                                                cropImage={cropImage}
+                                                refFile={refFile}
+                                                setIndexImg={setIndexImg}
+                                                setShowModal={setShowModal}
+                                            />
+                                        }
+
+                                        <button
+                                            type="button"
+                                            className={`${styles.image} ${styles.btnImage}`}
+                                            ref={refBtnImg}
+                                            onClick={(e) => imageEffect(e, refFile.current, refEffect.current)}
+                                            style={{ display: !cropImage[0] ? "initial" : "none" }}
+                                        >
+                                            <div ref={refEffect} />
+                                            <i className={`bi bi-plus-circle-fill ${styles.iconImage}`} />
+                                        </button>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            name="imagem"
+                                            className={styles.input}
+                                            ref={refFile}
+                                            onChange={(e) => changeImage(e.target, setImage, refBtnImg.current, refLabel.current)}
+                                        />
+                                    </div>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className={styles.algnInputs2} >
-                            <div className={styles.divNumber}>
-                                <label className={styles.lbl} htmlFor="price" >Preço</label>
-                                <input
-                                    type="number"
-                                    name="price"
-                                    step={"0.01"}
-                                    className={`${styles.input}`}
-                                    value={price}
-                                    onChange={(e) => setPrice(e.target.value)}
-                                    required
-                                />
+                            <div className={styles.algnInputs2} >
+                                <div className={styles.divNumber}>
+                                    <label className={styles.lbl} htmlFor="price" >Preço</label>
+                                    <input
+                                        type="number"
+                                        name="price"
+                                        step={"0.01"}
+                                        className={`${styles.input}`}
+                                        value={price}
+                                        onChange={(e) => setPrice(e.target.value)}
+                                        required
+                                    />
+                                </div>
+
+                                <div className={styles.divNumber}>
+                                    <label className={styles.lbl} htmlFor="quantity" >Quantidade de produtos no estoque</label>
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        className={`${styles.input}`}
+                                        required
+                                        value={quantity}
+                                        onChange={(e) => setQuantity(e.target.value)}
+                                    />
+                                </div>
+
+                                <label className={styles.lbl} >
+                                    <input
+                                        type="checkbox"
+                                        className={styles.checkbox}
+                                        checked={optionals}
+                                        onChange={() => { setOptionals(!optionals) }}
+                                    />
+                                    {" Adicionar promoção"}
+                                </label>
                             </div>
 
-                            <div className={styles.divNumber}>
-                                <label className={styles.lbl} htmlFor="quantity" >Quantidade de produtos no estoque</label>
+                            {optionals &&
+                                <Offer offer={offer} setOffer={setOffer} />
+                            }
+
+                            <div className={styles.organization}>
                                 <input
-                                    type="number"
-                                    name="quantity"
-                                    className={`${styles.input}`}
-                                    required
-                                    value={quantity}
-                                    onChange={(e) => setQuantity(e.target.value)}
+                                    type="reset"
+                                    className={`btn btn-primary ${styles.buttonReset}`}
+                                    style={{
+                                        backgroundColor: "#D81159",
+                                        border: "none",
+                                        color: "#2B061E"
+                                    }}
+                                    onClick={() => clear(
+                                        setName, setDescription, setCropImage,
+                                        setPrice, setQuantity, setOffer,
+                                        setOptionals
+                                    )}
                                 />
+                                <button
+                                    type="submit"
+                                    className={`btn btn-primary ${styles.buttonSubmit}`}
+                                    name="Enviar"
+                                    style={{
+                                        backgroundColor: "#40C9A2",
+                                        border: "none",
+                                        color: "#2B061E",
+                                    }}
+                                >
+                                    {(path && path.produtos === "0") ? "Enviar" : "Editar"}
+                                </button>
                             </div>
-
-                            <label className={styles.lbl} >
-                                <input
-                                    type="checkbox"
-                                    className={styles.checkbox}
-                                    checked={optionals}
-                                    onChange={() => { setOptionals(!optionals) }}
-                                />
-                                {" Adicionar promoção"}
-                            </label>
-                        </div>
-
-                        {optionals &&
-                            <Offer offer={offer} setOffer={setOffer} />
-                        }
-
-                        <div className={styles.organization}>
-                            <input
-                                type="reset"
-                                className={`btn btn-primary ${styles.buttonReset}`}
-                                style={{
-                                    backgroundColor: "#D81159",
-                                    border: "none",
-                                    color: "#2B061E"
-                                }}
-                                onClick={() => clear(
-                                    setName, setDescription, setCropImage,
-                                    setPrice, setQuantity, setOffer,
-                                    setOptionals
-                                )}
-                            />
-                            <button
-                                type="submit"
-                                className={`btn btn-primary ${styles.buttonSubmit}`}
-                                name="Enviar"
-                                style={{
-                                    backgroundColor: "#40C9A2",
-                                    border: "none",
-                                    color: "#2B061E",
-                                }}
-                            >
-                                {(path && path.produtos === "0") ? "Enviar" : "Editar"}
-                            </button>
-                        </div>
-                    </form>
+                        </form>
+                    }
                 </div>
             }
 
@@ -278,9 +291,21 @@ export default function Produtos({ params }) {
                 </>
             }
 
-            <Alert alert={alert} setAlert={setAlert} style={{ backgroundColor: "#D81159", display: alert ? "flex" : "none" }} />
+            <Alert alert={alert} setAlert={setAlert} type = {alertType} />
         </div>
     )
+}
+
+async function sendValidateEmail(user, setAlert, setAlertType) {
+    const res = await fetch("/account/sendVerifyEmail", {
+        method: "POST",
+        headers: { "Content-Type" : "application/json" },
+        body: JSON.stringify({user})
+    });
+
+    const result = await res.json();
+    setAlert(res.ok ? result.text : result.err);
+    setAlertType(res.ok ? "success" : "failure");
 }
 
 function changeImage(e, setImage) {
@@ -304,7 +329,7 @@ function clear(setName, setDescription, setCropImage, setPrice, setQuantity, set
     setOptionals(false);
 }
 
-async function postForm(e, images, path, setAlert, bdData) {
+async function postForm(e, images, path, setAlert, bdData, setAlertType) {
     e.preventDefault();
     let offer = 0;
 
@@ -335,6 +360,7 @@ async function postForm(e, images, path, setAlert, bdData) {
         if (!res.ok) {
             const error = await res.json();
             setAlert(<div dangerouslySetInnerHTML={{ __html: error.err }} />);
+            setAlertType("failure");
         }
         else {
             redirect(`/comercial/fornecedor`);

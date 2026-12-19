@@ -85,7 +85,7 @@ export default function Cadastro() {
                 </form>
             }
 
-            <Alert alert={alert} setAlert={setAlert} style={{ backgroundColor: "#D81159", display: alert ? "flex" : "none" }} />
+            <Alert alert={alert} setAlert={setAlert} type = "failure" />
             <Rodape />
         </div>
     )

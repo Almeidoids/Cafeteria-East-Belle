@@ -90,7 +90,7 @@ export default function Contatos() {
             <Rodape className = {styles.footerR}/>
 
             {alert &&
-                <Alert alert = {alert} style = {{display: alert ? "flex" : "none", backgroundColor: error ? "#D81159" : "#40C9A2"}} setAlert = {setAlert} />
+                <Alert alert = {alert} setAlert = {setAlert} type = "failure" />
             }
         </div>
     )

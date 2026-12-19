@@ -17,7 +17,6 @@ import { candal, caveat } from "../public/fonts/fonts";
 
 // Componentes
 import ModalConfirm from "./modalConfirm";
-import Alert from "./alert";
 
 // Util
 import createRefList from "../util/createRefList";

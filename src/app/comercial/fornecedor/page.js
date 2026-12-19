@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 
 //estilos
 import styles from "../../../../style/fornecedor.module.css"
@@ -34,6 +33,7 @@ export default function Fornecedor({ }) {
     const refDisappear = useRef(null);
     const [supplier, setSupplier] = useState(null);
     const [isLogged, setIsLogged] = useState(true);
+    const [isActive, setIsActive] = useState(true);
     const [reqError, setReqError] = useState("");
     const [products, setProducts] = useState([]);
     const [alert, setAlert] = useState(null);
@@ -157,7 +157,7 @@ export default function Fornecedor({ }) {
                         </div>
 
 
-                        <Alert alert={alert} setAlert={setAlert} style={{ display: alert ? "flex" : "none" }} />
+                        <Alert alert={alert} setAlert={setAlert} />
                         <div className={styles.border1} ref={refBorder1} />
                         <div className={styles.border2} ref={refBorder2} />
                         <div className={styles.border3} ref={refBorder3} />

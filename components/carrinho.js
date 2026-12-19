@@ -130,7 +130,7 @@ export default function Carrinho() {
                 </ModalConfirm>
             }
 
-            <Alert alert={alert} setAlert={setAlert} style={{ display: alert ? "flex" : "none" }} />
+            <Alert alert={alert} setAlert={setAlert} />
 
         </div>
     )

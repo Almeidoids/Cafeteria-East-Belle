@@ -1,5 +1,5 @@
 const express = require("express");
-const nodemailer = require("nodemailer");
+const createEmailTransport = require("./util/email");
 const app = express.Router();
 
 app.use(express.json());
@@ -9,16 +9,7 @@ app.post("/", async function (req, res, next) {
     req.lastName = req.body.Sobrenome;
     req.email = req.body.Email;
 
-    req.transport = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-
-        auth: {
-            user: "cafeteriaeastbelle@gmail.com",
-            pass: process.env.email,
-        }
-    });
+    req.transport = createEmailTransport();
 
     next();
 }, function (req, res, next) {
