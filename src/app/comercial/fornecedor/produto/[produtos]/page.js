@@ -41,7 +41,7 @@ export default function Produtos({ params }) {
     const [isLogged, setIsLogged] = useState(true);
     const [reqError, setReqError] = useState("");
     const [bdData, setBdData] = useState(null);
-    const [isActive, setIsActive] = useState(true);
+    const [isActive, setIsActive] = useState(false);
     const refFile = useRef(null);
     const refBtnImg = useRef(null);
     const refEffect = useRef(null);
@@ -56,6 +56,7 @@ export default function Produtos({ params }) {
                     .then(value => {
                         setIsLogged(true);
                         setIsActive(value.active);
+                        console.log(value.active);
                         return value.name;
                     });
             }
@@ -119,7 +120,7 @@ export default function Produtos({ params }) {
                     {!isActive &&
                         <div className = {styles.algnInputs} style = {{textAlign: "center", height: "100vh"}}>
                             <p className = {`${styles.lbl} ${styles.notActiveText}`}>Valide sua conta primeiro para criar um produto</p>
-                            <p className = {`${styles.lbl} ${styles.notActiveText}`}>Para validar sua conta, pressione o botão abaixo, lhe será enviado um e-mail com as instruções para validar sua conta</p>
+                            <p className = {`${styles.lbl} ${styles.notActiveText}`}>Para validar sua conta, pressione o botão abaixo, lhe será enviado um e-mail com as instruções para validá-la</p>
                             <button className = {styles.btnActiveAccount} onClick = {() => sendValidateEmail(path.name, setAlert, setAlertType)}>Enviar E-mail</button>
                         </div>
                     }
@@ -263,7 +264,7 @@ export default function Produtos({ params }) {
                                         color: "#2B061E",
                                     }}
                                 >
-                                    {(path && path.produtos === "0") ? "Enviar" : "Editar"}
+                                    Salvar
                                 </button>
                             </div>
                         </form>

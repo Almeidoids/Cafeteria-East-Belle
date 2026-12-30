@@ -62,7 +62,7 @@ export default function Fornecedor({ }) {
                     });
             }
             catch (err) {
-                setReqError(login.error);
+                setReqError(err.message);
                 setIsLogged(false);
                 setTimeout(() => redirect(`/comercial/cadastro`), 1000 * 2);
             }

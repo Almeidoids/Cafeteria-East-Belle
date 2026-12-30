@@ -5,7 +5,7 @@ const nodemailer = require("nodemailer");
 
 // UTIL
 const connect = require("./util/connect");
-const { getTkn, setTkn, setVerifyAccountTkn } = require("./util/authentication");
+const { getTkn, setTkn, setVerifyAccountTkn, verifyToken } = require("./util/authentication");
 const { User } = require("./models/models");
 const { createUser, ChangeErrToHttpErrorIfIsUserDuplicated, getUser, adjustUserDataBeforeSave, updateOneUser } = require("./util/loginOrSign");
 const HTTPErrors = require("./util/HTTPErrors");
@@ -13,11 +13,19 @@ const createEmailTransport = require("./util/email");
 
 app.use(express.json());
 
-app.get("/", (req, res, next) => {
+app.get("/", connect, async (req, res, next) => {
     try {
         req.user = getTkn(req, res);
-        const user = req.user;
-        res.json({ user });
+
+        const user = await getUser({ name: req.user.name });
+
+        const returnUser = {
+            name: req.user.name, 
+            isSupplier: user.isSupplier, 
+            active: user.active
+        }
+
+        res.json({ user: returnUser });
     }
     catch (err) {
         next(err);
@@ -172,13 +180,42 @@ app.post("/sendVerifyEmail", connect, async (req, res, next) => {
             to: req.email,
             subject: `Valide sua conta`,
             html: `
-                <center>
-                    <p>Valide sua conta clicando no botão abaixo</p>
-                    <br/>
-                    <a href = "localhost:3000/validate/${req.tkn}">
-                        <button>Valide sua conta</button>
-                    </a>
-                </center>
+                <html>
+                    <head>
+                        <link rel="preconnect" href="https://fonts.googleapis.com">
+                        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                        <link href="https://fonts.googleapis.com/css2?family=Candal&display=swap" rel="stylesheet">
+                    </head>
+                    <body>
+                        <center>
+                            <h1 style = "
+                                color: #2b061e; 
+                                margin-left: 10px; 
+                                margin-top: 10px;
+                                font-family: 'Candal', 'Roboto, sans-serif;
+                            ">
+                                Valide sua conta clicando no botão abaixo
+                            </h1>
+                            <br/>
+                            <a href = "http://localhost:3000/verificarConta/${req.tkn}" target = "_blank">
+                                <button style = "
+                                    width: 10rem;
+                                    margin-top: 5%;
+                                    border: none;
+                                    background-color: #40C9A2;
+                                    border-radius: 5px;
+                                    font-family: 'Candal', 'Roboto', sans-serif;
+                                    font-size: 16px;
+                                    color: #FFF;
+                                    height: 2.5rem;
+                                    cursor: pointer;
+                                ">
+                                    Valide sua conta
+                                </button>
+                            </a>
+                        </center>
+                    </body>
+                </html>
             `,
             text: `Valide sua conta.\n`,
         })
@@ -188,6 +225,21 @@ app.post("/sendVerifyEmail", connect, async (req, res, next) => {
         }
 
         res.json({text: "Email enviado! Acesse sua caixa de e-mail e siga as intruções para validar sua conta"});
+    }
+    catch (err) {
+        next(err);
+    }
+})
+
+app.post("/validateUser", connect, async function (req, res, next) {
+    const { account } = req.body;
+
+    try {
+        const id = verifyToken(account);
+        const user = await getUser({_id: id});
+        user.active = true;
+        await user.save();
+        res.json({message: "Sucesso"});
     }
     catch (err) {
         next(err);

@@ -3,10 +3,10 @@ const HTTPErrors = require("./HTTPErrors");
 
 function setTkn(req, res) {
     const { name } = req.body;
-    const { isSupplier, active } = req;
+    const { isSupplier } = req;
 
-    const acessToken = jwt.sign({ name, isSupplier, active }, process.env.secretKey, { expiresIn: "30m" });
-    const refreshToken = jwt.sign({ name, isSupplier, active }, process.env.secretKey, { expiresIn: "3d" });
+    const acessToken = jwt.sign({ name, isSupplier }, process.env.secretKey, { expiresIn: "30m" });
+    const refreshToken = jwt.sign({ name, isSupplier }, process.env.secretKey, { expiresIn: "3d" });
 
     setTknCookies(res, acessToken, refreshToken);
     res.send("Sucesso");
@@ -42,15 +42,7 @@ function getTkn(req, res) {
         acessToken = refreshTkn(refreshToken, res);
     }
 
-    let returnTkn = "";
-    jwt.verify(acessToken, process.env.secretKey, function (err, user) {
-        if (err) {
-            throw new HTTPErrors("Acesso NÃO autorizado", 403);
-        };
-
-        returnTkn = user;
-    })
-
+    const returnTkn = verifyToken(acessToken)
     return returnTkn;
 }
 
@@ -80,12 +72,11 @@ function refreshTkn(refreshToken, res) {
         const newAcessToken = jwt.sign({ 
             name: user.name, 
             isSupplier: user.isSupplier, 
-            active: user.active 
         }, process.env.secretKey, { expiresIn: "30m" });
+
         const newRefreshToken = jwt.sign({ 
             name: user.name, 
             isSupplier: user.isSupplier, 
-            active: user.active 
         }, process.env.secretKey, { expiresIn: "3d" });
 
         setTknCookies(res, newAcessToken, newRefreshToken);
@@ -96,9 +87,23 @@ function refreshTkn(refreshToken, res) {
     return resultTkn;
 }
 
+function verifyToken(tkn) {
+    let returnTkn = null;
+
+    jwt.verify(tkn, process.env.secretKey, function (err, tknValue) {
+        if (err) {
+            throw new HTTPErrors("Acesso NÃO autorizado", 403);
+        };
+
+        returnTkn = tknValue;
+    })
+
+    return returnTkn;
+}
+
 function setVerifyAccountTkn(user) {
     const verifyTkn = jwt.sign({ _id: user._id }, process.env.secretKey, { expiresIn: "15m" });
     return verifyTkn;
 }
 
-module.exports = { setTkn, getTkn, setVerifyAccountTkn };
+module.exports = { setTkn, getTkn, setVerifyAccountTkn, verifyToken };
