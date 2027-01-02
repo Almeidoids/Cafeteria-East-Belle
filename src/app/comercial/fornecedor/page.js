@@ -21,6 +21,7 @@ import Alert from "../../../../components/alert";
 
 // Util
 import { verifyLogin } from "../../../../util/authentication";
+import { fadeInAndOutAnimation } from "../../../../util/animation";
 
 // Constants
 // import produtos from "../../../../constants/produtos";
@@ -100,7 +101,7 @@ export default function Fornecedor({ }) {
             <div className={styles.algnHeader}>
                 <Link href="/" ><BackBtn /></Link>
                 <div style={{ display: "flex" }}>
-                    <button className={styles.headerTxt} onClick={() => disappear(refDisappear.current, refAppear.current)}>?</button>
+                    <button className={styles.headerTxt} onClick={() => fadeInAndOutAnimation(refDisappear.current, refAppear.current)}>?</button>
 
                     <Dropdown text="Conta" >
                         <li className={`${styles.dropdownItem}`}>
@@ -133,7 +134,7 @@ export default function Fornecedor({ }) {
                                 <li>Editar Produtos: Para editar os produtos, basta clicar no ícone de lápis e, preencher o formuário com as informações que você deseja alterar.</li>
                             </ul>
                             <div className={styles.algnBtnTutorial}>
-                                <button className={styles.btnTutorial} onClick={() => disappear(refAppear.current, refDisappear.current)}>Entendido</button>
+                                <button className={styles.btnTutorial} onClick={() => fadeInAndOutAnimation(refAppear.current, refDisappear.current)}>Entendido</button>
                             </div>
                         </div>
 
@@ -167,17 +168,6 @@ export default function Fornecedor({ }) {
         </div>
     )
 }
-
-function disappear(toAppear, toDisappear) {
-    toDisappear.className = styles.disappear;
-
-    setTimeout(() => {
-        toDisappear.style.display = "none";
-        toAppear.style.display = "block";
-        toAppear.className = styles.appear;
-    }, 500)
-}
-
 
 async function exitSession() {
     const res = await fetch("/account/exit");

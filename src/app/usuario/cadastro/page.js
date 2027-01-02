@@ -79,8 +79,8 @@ export default function Cadastro() {
                     <Link href="/usuario/login" className={styles.link}>Já tem uma conta? Faça login</Link>
 
                     <div className={styles.btnalgn}>
-                        <input type="reset" className={styles.btnReset} />
-                        <button type="submit" className={styles.btnSubmit}>Cadastrar</button>
+                        <input type="reset" className = "btnReset" />
+                        <button type="submit" className= "btnSubmit">Cadastrar</button>
                     </div>
                 </form>
             }

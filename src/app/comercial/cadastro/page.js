@@ -9,6 +9,7 @@ import Menu from "../../../../components/menu"
 import Rodape from "../../../../components/rodape"
 import Alert from "../../../../components/alert";
 import Authenticated from "../../../../components/authenticated";
+import { ConfirmChangeAccount } from "../../../../components/changeAccountType";
 
 //estilos
 import styles from "../../../../style/cadastro.module.css"
@@ -25,13 +26,19 @@ export default function Cadastro() {
     const [identityDocument, setIdentityDocument] = useState("");
     const [alert, setAlert] = useState(null);
     const [isLogged, setIsLogged] = useState(false);
+    const [isSupplier, setIsSupplier] = useState(false);
+    const [user, setUser] = useState("");
     const [isCpf, setIsCpf] = useState(false);
 
     useEffect(() => {
         verifyLogin()
-            .then(() => {
-                setTimeout(() => redirect(`/comercial/fornecedor/`), 1000 * 2);
+            .then((value) => {
                 setIsLogged(true);
+                setIsSupplier(value.isSupplier);
+                setUser(value.name);
+                if (value.isSupplier) {
+                    setTimeout(() => redirect(`/comercial/fornecedor/`), 1000 * 2);
+                }
             })
             .catch((err) => setIsLogged(false));
     }, [])
@@ -52,7 +59,10 @@ export default function Cadastro() {
     return (
         <div className={candal.variable}>
             <Menu style={{ position: "fixed", top: 0 }} />
-            {isLogged &&
+            {!isSupplier &&
+                <ConfirmChangeAccount user = {user} />
+            }
+            {isLogged && isSupplier &&
                 <Authenticated
                     text={"Sua sessão já existe. Redirecionando"}
                     color={"#2B061E"}
@@ -98,8 +108,8 @@ export default function Cadastro() {
                     <Link href="/comercial/login" className={styles.link}>Já tem uma conta? Faça login</Link>
 
                     <div className={styles.btnalgn}>
-                        <input type="reset" className={styles.btnReset} />
-                        <button type="submit" className={styles.btnSubmit}>Cadastrar</button>
+                        <input type="reset" className= "btnReset" />
+                        <button type="submit" className= "btnSubmit" >Cadastrar</button>
                     </div>
                 </form>
             }

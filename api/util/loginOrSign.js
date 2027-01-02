@@ -1,11 +1,6 @@
-const { Client, Supplier, User } = require("../models/models");
+const { User } = require("../models/models");
 const bcrypt = require("bcrypt");
 const HTTPErrors = require("./HTTPErrors");
-
-const user = Object.freeze({
-    client: { model: Client, search: "email" },
-    supplier: { model: Supplier, search: "cnpj_cpf" }
-});
 
 async function adjustUserDataBeforeSave(req) {
     let { name, address, password, email, identityDocument, isSupplier } = req.body;
@@ -50,8 +45,11 @@ function throwErrorIfNotFinded(target) {
 }
 
 async function updateOneUser(search, items) {
+    console.log("Antes de usar o mongoose");
     const returnUser = await User.findOneAndUpdate(search, { $set: items })
+    console.log("Depois de usar o mongoose");
     throwErrorIfNotFinded(returnUser);
+    console.log("Erro lançou ou não lançou");
 
     return returnUser;
 }

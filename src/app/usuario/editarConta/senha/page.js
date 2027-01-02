@@ -77,7 +77,7 @@ export default function EditarConta() {
                     />
 
                     <div className={styles.btnalgn}>
-                        <button type="submit" className={styles.btnSubmit} style={{ width: "30%" }}>Redefinir</button>
+                        <button type="submit" className= "btnSubmit" style={{ width: "30%" }}>Redefinir</button>
                     </div>
                 </form>
             }

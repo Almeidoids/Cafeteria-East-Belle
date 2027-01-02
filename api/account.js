@@ -70,9 +70,9 @@ app.post("/cadastro", connect,
 
 app.post("/login", connect,
     async function (req, res, next) {
-        const { identityDocument, password, isSupplier } = req.body;
+        const { identifier, password, isSupplier } = req.body;
         try {
-            const user = await getUser({ cnpj_cpf: identityDocument });
+            const user = await getUser(isSupplier ? { cnpj_cpf: identifier } : { email: identifier });
             const cryPassword = user.password;
             const uncryPassword = await bcrypt.compare(password, cryPassword);
 
@@ -114,15 +114,18 @@ app.route("/:username/edit").get(connect, async (req, res, next) => {
 })
     .post(connect, async (req, res, next) => {
         const items = req.body;
-        const { username, isSupplier } = req.params;
+        const { username } = req.params;
 
         try {
             const user = await updateOneUser({ name: username }, items);
 
             if ("name" in items) {
-                req.isSupplier = isSupplier;
+                req.isSupplier = user.isSupplier;
                 req.active = user.active;
                 setTkn(req, res);
+            }
+            else {
+                res.send("Sucesso");
             }
         }
 
@@ -186,7 +189,7 @@ app.post("/sendVerifyEmail", connect, async (req, res, next) => {
                         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
                         <link href="https://fonts.googleapis.com/css2?family=Candal&display=swap" rel="stylesheet">
                     </head>
-                    <body>
+                    <body style = "background-color: #F9DBBD">
                         <center>
                             <h1 style = "
                                 color: #2b061e; 
@@ -245,6 +248,78 @@ app.post("/validateUser", connect, async function (req, res, next) {
         next(err);
     }
 })
+
+app.post("/sendChangeAccountTypeEmail", connect, async (req, res, next) => {
+    const username = req.body.user;
+    try {
+        const user = await getUser({ name: username });
+        req.email = user.email;
+        req.tkn = setVerifyAccountTkn(user);
+        next();
+    }
+    catch (err) {
+        next(err);
+    }
+}, async function (req, res, next) {
+    req.transport = createEmailTransport();
+
+    try {
+        const emailResult = await req.transport.sendMail({
+            from: "Cafeteria East Belle <cafeteriaeastbelle@gmail.com>",
+            to: req.email,
+            subject: `Trocar acesso de conta para fornecedor`,
+            html: `
+                <html>
+                    <head>
+                        <link rel="preconnect" href="https://fonts.googleapis.com">
+                        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                        <link href="https://fonts.googleapis.com/css2?family=Candal&display=swap" rel="stylesheet">
+                    </head>
+                    <body style = "background-color: #F9DBDD;">
+                        <center>
+                            <h1 style = "
+                                color: #2b061e; 
+                                margin-left: 10px; 
+                                margin-top: 10px;
+                                font-family: 'Candal', 'Roboto, sans-serif;
+                            ">
+                                Para se tornar fornecedor, siga as instruções presentes no link abaixo.
+                            </h1>
+                            <br/>
+                            <a href = "http://localhost:3000/comercial/torne-seFornecedor/${req.tkn}" target = "_blank">
+                                <button style = "
+                                    width: 10rem;
+                                    margin-top: 5%;
+                                    border: none;
+                                    background-color: #40C9A2;
+                                    border-radius: 5px;
+                                    font-family: 'Candal', 'Roboto', sans-serif;
+                                    font-size: 16px;
+                                    color: #FFF;
+                                    height: 2.5rem;
+                                    cursor: pointer;
+                                ">
+                                    Torne-se Fornecedor
+                                </button>
+                            </a>
+                        </center>
+                    </body>
+                </html>
+            `,
+            text: `Valide sua conta.\n`,
+        })
+    
+        if (emailResult.rejected.length > 0) {
+            throw new HTTPErrors("Destinatário rejeitado.", 550);
+        }
+
+        res.json({text: "Email enviado! Acesse sua caixa de e-mail e siga as intruções para validar sua conta"});
+    }
+    catch (err) {
+        next(err);
+    }
+})
+
 
 app.get("/exit", (req, res) => {
     res.clearCookie("acessToken", { path: "/" });

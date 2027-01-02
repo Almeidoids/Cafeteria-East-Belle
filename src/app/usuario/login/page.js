@@ -57,8 +57,8 @@ export default function Cadastro() {
                     <Link href="/usuario/cadastro" className={styles.link}>Não tem uma conta? Faça seu cadastro</Link>
 
                     <div className={styles.btnalgn}>
-                        <input type="reset" className={styles.btnReset} />
-                        <button type="submit" className={styles.btnSubmit}>Entrar</button>
+                        <input type="reset" className = "btnReset" />
+                        <button type="submit" className = "btnSubmit">Entrar</button>
                     </div>
                 </form>
             }
@@ -72,7 +72,7 @@ async function login(e, setAlert) {
     e.preventDefault();
 
     const data = {
-        identityDocument: e.target.email.value,
+        identifier: e.target.email.value,
         password: e.target.password.value,
         isSupplier: false,
     }

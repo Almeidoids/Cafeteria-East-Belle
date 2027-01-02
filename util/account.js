@@ -7,8 +7,6 @@ const pathToRedirectBySupplier = Object.freeze({
 
 export default async function editAccount(e, bdData, setAlert) {
     e.preventDefault();
-    console.log(bdData);
-
     let [items, data] = setAccountItemsBy(e, bdData);
     const isSupplier = bdData.isSupplier;
 
@@ -44,6 +42,7 @@ export async function makeEditRequestBy(name, items) {
         body: JSON.stringify(items),
     });
 
+
     return res;
 }
 
@@ -52,7 +51,6 @@ function leadResult(res, setAlert, isSupplier) {
         setErrorAlert(setAlert, res);
     }
     else {
-        // redirectBy(isSupplier);
         redirect(pathToRedirectBySupplier[isSupplier]);
     }
 }
@@ -64,11 +62,9 @@ async function setErrorAlert(setAlert, res) {
 
 function redirectBy(isSupplier) {
     if (type === "supplier") {
-        console.log("fornecedor");
         redirect(`/comercial/fornecedor/`);
     }
     if (type === "client") {
-        console.log("cliente");
         redirect(`/`);
     }
 }
